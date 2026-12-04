@@ -1,1 +1,457 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie Restaurant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fff8f0;
+    color: #333;
+}
+
+header {
+    background: #a83220;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 5px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.auth-box {
+    background: white;
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #ddd;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #a83220;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    background: #a83220;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #7d2418;
+}
+
+.auth-box button {
+    width: 100%;
+}
+
+.auth-box p {
+    text-align: center;
+    margin-top: 15px;
+}
+
+a {
+    color: #a83220;
+    cursor: pointer;
+}
+
+#dashboard {
+    display: none;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.food {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #ddd;
+    padding-bottom: 15px;
+    text-align: center;
+}
+
+.food img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.food h3 {
+    margin: 12px;
+}
+
+.food p {
+    color: #a83220;
+    font-weight: bold;
+}
+
+.food button {
+    width: 80%;
+}
+
+.cart {
+    background: white;
+    margin-top: 30px;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.cart h2 {
+    text-align: left;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.remove {
+    background: #555;
+    padding: 6px 10px;
+    margin: 0;
+}
+
+#total {
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍽️ Foodie Restaurant</h1>
+    <p>Delicious Food, Happy Moments!</p>
+</header>
+
+<!-- SIGN UP -->
+<div class="auth-box" id="signup">
+    <h2>Create Account</h2>
+
+    <input type="text" id="regName"
+        placeholder="Full Name">
+
+    <input type="email" id="regEmail"
+        placeholder="Email Address">
+
+    <input type="password" id="regPassword"
+        placeholder="Password">
+
+    <button onclick="signupUser()">Sign Up</button>
+
+    <p>Already have an account?
+        <a onclick="showLogin()">Log In</a>
+    </p>
+</div>
+
+<!-- LOG IN -->
+<div class="auth-box hidden" id="login">
+    <h2>Welcome Back!</h2>
+
+    <input type="email" id="loginEmail"
+        placeholder="Email Address">
+
+    <input type="password" id="loginPassword"
+        placeholder="Password">
+
+    <button onclick="loginUser()">Log In</button>
+
+    <p>Don't have an account?
+        <a onclick="showSignup()">Sign Up</a>
+    </p>
+</div>
+
+<!-- RESTAURANT DASHBOARD -->
+<div class="container" id="dashboard">
+
+    <div class="topbar">
+        <div>
+            <h2>Our Restaurant Menu</h2>
+            <p id="welcome"></p>
+        </div>
+
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="menu" id="foodMenu"></div>
+
+    <div class="cart">
+        <h2>🛒 Your Cart</h2>
+
+        <div id="cartItems">
+            <p>Your cart is empty.</p>
+        </div>
+
+        <p id="total">Total: ₱0.00</p>
+
+        <button onclick="placeOrder()">
+            Place Order
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+// ACCOUNT FUNCTIONS
+
+function showLogin() {
+    signup.classList.add("hidden");
+    login.classList.remove("hidden");
+}
+
+function showSignup() {
+    login.classList.add("hidden");
+    signup.classList.remove("hidden");
+}
+
+function signupUser() {
+    let name = document.getElementById("regName").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let password = document.getElementById("regPassword").value;
+
+    if (!name || !email || !password) {
+        alert("Please complete all fields!");
+        return;
+    }
+
+    if (!email.includes("@") || password.length < 6) {
+        alert("Enter a valid email and a password of at least 6 characters.");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    if (users.some(user => user.email === email)) {
+        alert("Email already registered!");
+        return;
+    }
+
+    users.push({name, email, password});
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Account created successfully!");
+
+    document.getElementById("loginEmail").value = email;
+    document.getElementById("loginPassword").value = "";
+
+    document.getElementById("regName").value = "";
+    document.getElementById("regEmail").value = "";
+    document.getElementById("regPassword").value = "";
+
+    showLogin();
+}
+
+function loginUser() {
+    let email = document.getElementById("loginEmail").value.trim();
+    let password = document.getElementById("loginPassword").value;
+
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    let user = users.find(u =>
+        u.email === email && u.password === password
+    );
+
+    if (user) {
+        localStorage.setItem("currentUser", JSON.stringify(user));
+        openDashboard(user);
+    } else {
+        alert("Incorrect email or password!");
+    }
+}
+
+function openDashboard(user) {
+    signup.classList.add("hidden");
+    login.classList.add("hidden");
+
+    document.getElementById("dashboard").style.display = "block";
+
+    document.getElementById("welcome").innerText =
+        "Welcome, " + user.name + "!";
+
+    renderMenu();
+    renderCart();
+}
+
+function logout() {
+    localStorage.removeItem("currentUser");
+    location.reload();
+}
+
+// FOOD MENU
+
+let foods = [
+    {
+        name: "Cheese Burger",
+        price: 120,
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"
+    },
+    {
+        name: "Pepperoni Pizza",
+        price: 250,
+        image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500"
+    },
+    {
+        name: "Fried Chicken",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500"
+    },
+    {
+        name: "Spaghetti",
+        price: 130,
+        image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500"
+    },
+    {
+        name: "French Fries",
+        price: 80,
+        image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500"
+    },
+    {
+        name: "Iced Coffee",
+        price: 90,
+        image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500"
+    }
+];
+
+let cart = [];
+
+function renderMenu() {
+    let menu = document.getElementById("foodMenu");
+
+    menu.innerHTML = foods.map((food, index) => `
+        <div class="food">
+            <img src="${food.image}" alt="${food.name}">
+            <h3>${food.name}</h3>
+            <p>₱${food.price.toFixed(2)}</p>
+            <button onclick="addToCart(${index})">
+                Add to Cart
+            </button>
+        </div>
+    `).join("");
+}
+
+function addToCart(index) {
+    cart.push(foods[index]);
+    renderCart();
+}
+
+function renderCart() {
+    let cartItems = document.getElementById("cartItems");
+    let total = 0;
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = "<p>Your cart is empty.</p>";
+    } else {
+        cartItems.innerHTML = cart.map((item, index) => {
+            total += item.price;
+
+            return `
+                <div class="cart-item">
+                    <span>${item.name} - ₱${item.price}</span>
+                    <button class="remove"
+                        onclick="removeItem(${index})">
+                        Remove
+                    </button>
+                </div>
+            `;
+        }).join("");
+    }
+
+    document.getElementById("total").innerText =
+        "Total: ₱" + total.toFixed(2);
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+function placeOrder() {
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    let total = cart.reduce((sum, item) =>
+        sum + item.price, 0
+    );
+
+    alert(
+        "Order placed successfully!\n" +
+        "Total Payment: ₱" + total.toFixed(2)
+    );
+
+    cart = [];
+    renderCart();
+}
+
+// KEEP SESSION AFTER REFRESH
+
+let savedUser = JSON.parse(
+    localStorage.getItem("currentUser") || "null"
+);
+
+if (savedUser) {
+    openDashboard(savedUser);
+}
+
+</script>
+
+</body>
+  </html>
+
